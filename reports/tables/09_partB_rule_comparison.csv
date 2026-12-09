@@ -1,0 +1,5 @@
+model,scaling,best_k,strict_k,strict_diff,margin_k,margin_diff,margin_log_rmse
+PCR,i: dummies unscaled,175,175,0.0,150,0.00046432282684554237,0.4600566168008153
+PCR,ii: all standardized,175,175,0.0,175,0.0,0.4593680993867987
+PLS,i: dummies unscaled,30,30,0.0,20,0.0009431792815318474,0.46049033992740085
+PLS,ii: all standardized,8,8,0.0,5,0.0008096831297617624,0.46005429945138543
