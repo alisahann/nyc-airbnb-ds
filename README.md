@@ -31,6 +31,7 @@ configs/             settings (random_state, paths)
 tests/               light checks for src/ functions
 reports/figures/     saved figures
 reports/tables/      saved comparison tables
+reports/*.pptx       interim presentation (S0-S9)
 artifacts/           saved models and pipelines (not in git)
 ```
 
@@ -47,6 +48,7 @@ Run the notebooks in order (later notebooks read files written by earlier ones).
 | 06 | `06_statistics.ipynb` | Statistics: sampling, CIs, distributions, hypothesis tests with effect sizes and Holm correction, adjusted OLS (S6) | done |
 | 07 | `07_split_preprocessing.ipynb` | Host-grouped train/test split (no host in both), training-only preprocessing audit (outliers, IQR/LOF, missing data, encoding, scaling), preprocessing pipeline and imputation masking experiment (S7) | done |
 | 08 | `08_ml_setup.ipynb` | ML setup: persisted host-grouped 5-fold CV per task, metrics and Dummy baselines, random vs grouped CV (optimism), imputation compared by CV, leakage checklist (S8) | done |
+| 09 | `09_linear_models.ipynb` | Linear models (ML II): OLS, PCR, PLS, Ridge, Lasso, ElasticNet on the shared host-grouped folds; capacity spline features (FE1), ablations, winsorization sensitivity, one-SE style selection; Ridge + FE1 is the linear reference for S10 (S9) | done |
 
 ## Environment
 ```bash
