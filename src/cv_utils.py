@@ -137,3 +137,76 @@ def paired_comparison(scores_a, scores_b) -> dict:
     d = np.asarray(scores_a, float) - np.asarray(scores_b, float)
     sd = d.std(ddof=1)
     return {"mean_diff": float(d.mean()), "sd_diff": float(sd), "se_diff": float(sd / np.sqrt(len(d))), "k": len(d)}
+
+
+# ---------------------------------------------------------------- S9: tuning on cached fold matrices (D19)
+def fold_cache(preprocessor, X: pd.DataFrame, y: pd.Series, folds: list) -> list:
+    """Fit a clone of `preprocessor` on each fit part and transform both parts once.
+
+    Tuning a model's hyperparameters does not change the preprocessing, so this gives exactly the same
+    result as GridSearchCV over Pipeline(pre, model) on the same folds, without re-fitting the
+    preprocessing for every grid point. Only fit-part rows are used to learn imputation values,
+    clipping quantiles, scalers, one-hot and amenity vocabularies.
+    """
+    cache = []
+    for k, (tr, va) in enumerate(folds):
+        t0 = time.perf_counter()
+        pre = clone(preprocessor).fit(X.iloc[tr], y.iloc[tr])
+        cache.append({"fold": k, "tr": tr, "va": va, "pre": pre,
+                      "Xtr": np.asarray(pre.transform(X.iloc[tr]), float),
+                      "Xva": np.asarray(pre.transform(X.iloc[va]), float),
+                      "ytr": y.iloc[tr].to_numpy(float), "yva": y.iloc[va].to_numpy(float),
+                      "seconds": round(time.perf_counter() - t0, 2)})
+    return cache
+
+
+def cv_on_cache(make_model, cache: list, transform=None) -> tuple:
+    """Fit make_model() on every cached fold; returns (per_fold DataFrame, out-of-fold predictions).
+
+    transform: optional callable (Xtr, Xva) -> (Xtr, Xva) applied per fold (e.g. a fold-fitted scaler).
+    """
+    n = sum(len(c["va"]) for c in cache)
+    oof = np.full(n, np.nan)
+    rows = []
+    for c in cache:
+        t0 = time.perf_counter()
+        Xtr, Xva = (c["Xtr"], c["Xva"]) if transform is None else transform(c["Xtr"], c["Xva"])
+        model = make_model().fit(Xtr, c["ytr"])
+        p = np.ravel(model.predict(Xva))
+        oof[c["va"]] = p
+        rows.append({"fold": c["fold"], "n_val": len(c["va"]), **regression_metrics(c["yva"], p),
+                     "seconds": round(time.perf_counter() - t0, 3)})
+    return pd.DataFrame(rows), oof
+
+
+def one_se_select(per_fold: pd.DataFrame, config_col: str, simplicity: dict, metric: str = "log_rmse",
+                  margin: float = 0.0) -> tuple:
+    """Pre-registered selection rule on fold-wise paired differences (D17, D19, D20).
+
+    per_fold: long table with columns [config_col, 'fold', metric]; lower metric is better.
+    simplicity: {config: rank}, lower rank = simpler model.
+    diff = candidate minus best (per fold); SE from the k paired differences.
+    strict rule (S8/D19): eligible if mean diff <= SE_diff.
+    margin rule (D20, from S9 Part C on): eligible if mean diff <= max(SE_diff, margin); a practical
+    selection tolerance, not a formal equivalence test.
+    The simplest eligible config is chosen under each rule. Returns (table, chosen); `chosen` follows the
+    margin rule when margin > 0, otherwise the strict rule. Both choices are flagged in the table.
+    """
+    wide = per_fold.pivot(index="fold", columns=config_col, values=metric)
+    best = wide.mean().idxmin()
+    rows = []
+    for cfg in wide.columns:
+        p = paired_comparison(wide[cfg], wide[best])
+        rows.append({config_col: cfg, f"{metric}_mean": wide[cfg].mean(), f"{metric}_sd": wide[cfg].std(ddof=1),
+                     "diff_vs_best": p["mean_diff"], "se_diff": p["se_diff"],
+                     "eligible": bool(p["mean_diff"] <= p["se_diff"] + 1e-12),
+                     "eligible_margin": bool(p["mean_diff"] <= max(p["se_diff"], margin) + 1e-12),
+                     "simplicity": simplicity[cfg]})
+    out = pd.DataFrame(rows)
+    pick = lambda col: out[out[col]].sort_values(["simplicity", f"{metric}_mean"]).iloc[0][config_col]
+    strict, marg = pick("eligible"), pick("eligible_margin")
+    out["best"] = out[config_col] == best
+    out["selected"] = out[config_col] == strict
+    out["selected_margin"] = out[config_col] == marg
+    chosen = marg if margin > 0 else strict
+    return out.sort_values("simplicity").reset_index(drop=True), chosen

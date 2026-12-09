@@ -17,7 +17,7 @@ from sklearn.ensemble import ExtraTreesRegressor
 from sklearn.experimental import enable_iterative_imputer  # noqa: F401  (activates IterativeImputer)
 from sklearn.impute import IterativeImputer, KNNImputer, SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, SplineTransformer, StandardScaler
 from sklearn.utils.validation import check_is_fitted
 
 from src.data_utils import parse_amenities
@@ -234,3 +234,90 @@ def make_preprocessor(family: str, spec: dict, bedrooms_fill: str = "median",
     if spec.get("amenities"):
         parts.append(("amenities", AmenityIndicators(), spec["amenities"][0]))
     return ColumnTransformer(parts, remainder="drop", sparse_threshold=0.0)
+
+
+# ---------------------------------------------------------------- 3. S9 Part D: capacity encodings (D19)
+CAPACITY_BINS = [(1, 1), (2, 2), (3, 3), (4, 4), (5, 6), (7, 8), (9, np.inf)]
+
+
+class CapacityBasis(BaseEstimator, TransformerMixin):
+    """Alternative encodings of `accommodates` (input columns: accommodates, room_type).
+
+    kind: 'raw' (clipped count), 'spline' (cubic B-spline, 5 quantile knots, no bias column) or
+    'bins' (0/1 for 2, 3, 4, 5-6, 7-8, 9+ guests; 1 guest = reference).
+    interact_room: also multiply the basis by room-type dummies (reference level 'Entire place'),
+    so each room type gets its own capacity curve.
+    Everything (median, clip quantiles 1/99, knots, scaling) is learned in fit. Output is standardized,
+    except 'bins' (0/1 kept).
+    """
+
+    def __init__(self, kind: str = "spline", interact_room: bool = False, n_knots: int = 5, degree: int = 3):
+        self.kind = kind
+        self.interact_room = interact_room
+        self.n_knots = n_knots
+        self.degree = degree
+
+    def _cap(self, X):
+        a = pd.to_numeric(pd.DataFrame(X).iloc[:, 0], errors="coerce").to_numpy(dtype=float)
+        return np.clip(np.where(np.isnan(a), self.median_, a), self.lo_, self.hi_)
+
+    def _basis(self, a):
+        if self.kind == "raw":
+            return a.reshape(-1, 1), ["accommodates_raw"]
+        if self.kind == "spline":
+            B = self.spline_.transform(a.reshape(-1, 1))
+            return B, [f"accommodates_spline{j}" for j in range(B.shape[1])]
+        cols, names = [], []
+        for lo, hi in CAPACITY_BINS[1:]:
+            cols.append(((a >= lo) & (a <= hi)).astype(float))
+            names.append(f"guests_{lo}" if lo == hi else (f"guests_{lo}+" if np.isinf(hi) else f"guests_{lo}-{int(hi)}"))
+        return np.column_stack(cols), names
+
+    def _full(self, X):
+        a = self._cap(X)
+        B, names = self._basis(a)
+        if self.interact_room:
+            room = pd.DataFrame(X).iloc[:, 1].astype(str).to_numpy()
+            parts, pn = [B], list(names)
+            for lev in self.levels_:
+                parts.append(B * (room == lev)[:, None])
+                pn += [f"{n}_x_{lev}" for n in names]
+            B, names = np.column_stack(parts), pn
+        return B, names
+
+    def fit(self, X, y=None):
+        if self.kind not in ("raw", "spline", "bins"):
+            raise ValueError("kind must be 'raw', 'spline' or 'bins'")
+        a = pd.to_numeric(pd.DataFrame(X).iloc[:, 0], errors="coerce").to_numpy(dtype=float)
+        self.median_ = float(np.nanmedian(a))
+        a = np.where(np.isnan(a), self.median_, a)
+        self.lo_, self.hi_ = np.quantile(a, [0.01, 0.99])
+        a = np.clip(a, self.lo_, self.hi_)
+        if self.kind == "spline":
+            self.spline_ = SplineTransformer(n_knots=self.n_knots, degree=self.degree, knots="quantile",
+                                             include_bias=False).fit(a.reshape(-1, 1))
+        if self.interact_room:
+            levels = sorted(pd.DataFrame(X).iloc[:, 1].astype(str).unique())
+            self.levels_ = [lev for lev in levels if lev != "Entire place"]
+        B, self.names_ = self._full(X)
+        self.scaler_ = None if self.kind == "bins" else StandardScaler().fit(B)
+        return self
+
+    def transform(self, X):
+        check_is_fitted(self, "names_")
+        B, _ = self._full(X)
+        return B if self.scaler_ is None else self.scaler_.transform(B)
+
+    def get_feature_names_out(self, input_features=None):
+        return np.asarray(self.names_, dtype=object)
+
+
+def make_capacity_preprocessor(family: str, spec: dict, kind: str = "log", interact_room: bool = False, **kw):
+    """make_preprocessor with `accommodates` re-encoded: kind 'log' (D16 default) | 'raw' | 'spline' | 'bins'."""
+    if kind == "log" and not interact_room:
+        return make_preprocessor(family, spec, **kw)
+    spec2 = {k: [c for c in v if c != "accommodates"] for k, v in spec.items()}
+    cols = [c for c in spec_columns(spec2)]
+    return ColumnTransformer([("base", make_preprocessor(family, spec2, **kw), cols),
+                              ("cap", CapacityBasis(kind=kind, interact_room=interact_room), ["accommodates", "room_type"])],
+                             remainder="drop", sparse_threshold=0.0)
