@@ -219,6 +219,60 @@ def test_cv_metrics_and_paired_se():
     assert p["mean_diff"] == 2.0 and abs(p["se_diff"] - 1 / np.sqrt(3)) < 1e-12
 
 
+def test_fold_cache_and_cv_on_cache_match_pipeline():
+    from sklearn.linear_model import LinearRegression
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+    from src.cv_utils import cv_on_cache, evaluate_cv, fold_cache
+    rng = np.random.default_rng(0)
+    X = pd.DataFrame({"a": rng.normal(size=60), "b": rng.normal(size=60)})
+    y = pd.Series(1 + X["a"] - 2 * X["b"] + rng.normal(scale=0.1, size=60))
+    folds = [(np.arange(60)[np.arange(60) % 3 != k], np.arange(60)[np.arange(60) % 3 == k]) for k in range(3)]
+    ref, ref_oof = evaluate_cv(Pipeline([("s", StandardScaler()), ("m", LinearRegression())]), X, y, folds, "price")
+    res, oof = cv_on_cache(LinearRegression, fold_cache(StandardScaler(), X, y, folds))
+    assert np.allclose(ref["log_rmse"], res["log_rmse"]) and np.allclose(ref_oof, oof)
+
+
+def test_one_se_select_prefers_simplest_within_one_se():
+    from src.cv_utils import one_se_select
+    rows = []
+    for k, (a, b, c) in enumerate([(0.50, 0.49, 0.60), (0.51, 0.505, 0.61), (0.49, 0.495, 0.62)]):
+        rows += [{"cfg": "simple", "fold": k, "log_rmse": a}, {"cfg": "complex", "fold": k, "log_rmse": b},
+                 {"cfg": "bad", "fold": k, "log_rmse": c}]
+    table, chosen = one_se_select(pd.DataFrame(rows), "cfg", {"simple": 0, "bad": 1, "complex": 2})
+    assert table.loc[table["best"], "cfg"].item() == "complex"
+    assert chosen == "simple"                       # mean diff 0.0033 <= its SE (0.0044)
+    assert not table.loc[table["cfg"] == "bad", "eligible"].item()
+
+
+def test_one_se_select_margin_rule():
+    from src.cv_utils import one_se_select
+    rows = []
+    for k, (a, b) in enumerate([(0.4605, 0.4600), (0.4606, 0.4600), (0.4604, 0.4600)]):  # a is 0.0005 worse, SE ~0.00006
+        rows += [{"cfg": "simple", "fold": k, "log_rmse": a}, {"cfg": "complex", "fold": k, "log_rmse": b}]
+    per = pd.DataFrame(rows)
+    _, strict = one_se_select(per, "cfg", {"simple": 0, "complex": 1})
+    table, marg = one_se_select(per, "cfg", {"simple": 0, "complex": 1}, margin=0.001)
+    assert strict == "complex" and marg == "simple"
+    assert table.loc[table["selected"], "cfg"].item() == "complex" and table.loc[table["selected_margin"], "cfg"].item() == "simple"
+
+
+
+def test_capacity_basis_encodings():
+    from src.preprocess import CapacityBasis
+    X = pd.DataFrame({"accommodates": [1, 2, 2, 3, 4, 6, 8, 10, np.nan, 2],
+                      "room_type": ["Entire place", "Private room"] * 5})
+    raw = CapacityBasis("raw").fit(X)
+    assert raw.transform(X).shape == (10, 1) and abs(raw.transform(X).mean()) < 1e-9
+    sp = CapacityBasis("spline").fit(X)
+    assert sp.transform(X).shape[1] == 6                                    # n_knots + degree - 1 - bias
+    bins = CapacityBasis("bins").fit(X).transform(X)
+    assert bins.shape == (10, 6) and set(np.unique(bins)) <= {0.0, 1.0} and bins[0].sum() == 0   # 1 guest = reference
+    inter = CapacityBasis("spline", interact_room=True).fit(X)
+    assert inter.transform(X).shape[1] == 12 and inter.levels_ == ["Private room"]
+    assert len(inter.get_feature_names_out()) == 12
+
+
 def run_all() -> pd.DataFrame:
     """Run every test_* function in this module and return a PASS/FAIL table."""
     tests = [(name, fn) for name, fn in globals().items() if name.startswith("test_") and callable(fn)]
