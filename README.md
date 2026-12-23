@@ -31,7 +31,7 @@ configs/             settings (random_state, paths)
 tests/               light checks for src/ functions
 reports/figures/     saved figures
 reports/tables/      saved comparison tables
-reports/*.pptx       interim presentation (S0-S9)
+reports/*.pptx       interim presentation (S0-S10)
 artifacts/           saved models and pipelines (not in git)
 ```
 
@@ -49,6 +49,11 @@ Run the notebooks in order (later notebooks read files written by earlier ones).
 | 07 | `07_split_preprocessing.ipynb` | Host-grouped train/test split (no host in both), training-only preprocessing audit (outliers, IQR/LOF, missing data, encoding, scaling), preprocessing pipeline and imputation masking experiment (S7) | done |
 | 08 | `08_ml_setup.ipynb` | ML setup: persisted host-grouped 5-fold CV per task, metrics and Dummy baselines, random vs grouped CV (optimism), imputation compared by CV, leakage checklist (S8) | done |
 | 09 | `09_linear_models.ipynb` | Linear models (ML II): OLS, PCR, PLS, Ridge, Lasso, ElasticNet on the shared host-grouped folds; capacity spline features (FE1), ablations, winsorization sensitivity, one-SE style selection; Ridge + FE1 is the linear reference for S10 (S9) | done |
+| 10 | `10_nonlinear_models.ipynb` | Nonlinear regression (ML III): KNN, SVR, ANN, CART, Bagging, RF, GBM, XGBoost, LightGBM, CatBoost on the same folds, comparison with Ridge + FE1 (S10) | done |
+| 11 | `11_classification.ipynb` | Classification (ML IV): Superhost status, all course classifiers compared on ROC-AUC, cross-fitted thresholds (S11) | done |
+| 12 | `12_unsupervised.ipynb` | Unsupervised learning (ML V): PCA, K-Means, hierarchical clustering; exploratory only (S12) | done |
+| 13 | `13_sqlite.ipynb` | Databases: builds `data/processed/nyc_airbnb.sqlite` (6 tables), S4 aggregations in SQL, 12 SQL-vs-pandas equality checks (S13) | done |
+| 14 | `14_final_model.ipynb` | Final model selection: speed protocol, freeze file (`reports/tables/14_freeze.json`), dress rehearsal, then one scoring run on the locked test set (S14) | Part A done |
 
 ## Environment
 ```bash
