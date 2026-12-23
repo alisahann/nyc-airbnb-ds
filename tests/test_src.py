@@ -273,6 +273,34 @@ def test_capacity_basis_encodings():
     assert len(inter.get_feature_names_out()) == 12
 
 
+def test_s10_grouped_subsample_keeps_whole_groups():
+    from src.s10_utils import grouped_subsample
+    g = np.repeat(np.arange(40), np.tile([1, 2, 3, 4], 10))
+    idx = grouped_subsample(g, 37, seed=1)
+    assert len(idx) <= 37
+    kept = np.unique(g[idx])
+    assert len(idx) == np.isin(g, kept).sum()                       # every kept group complete
+    assert np.array_equal(idx, grouped_subsample(g, 37, seed=1))    # reproducible
+
+
+def test_s10_run_search_cache_modes():
+    import tempfile
+    from src.s10_utils import run_search
+    d = Path(tempfile.mkdtemp())
+    fp = {"X_md5": "x", "n_folds": 2}
+    f = lambda cfg, k: {"yva": np.array([1.0, 2.0]), "pred": np.array([1.0, 2.0 + cfg["c"]])}
+    a = run_search("t", [{"c": 0.1}], f, fp, True, cache_dir=d)
+    b = run_search("t", [{"c": 0.1}], f, fp, False, cache_dir=d)           # valid cache loads
+    assert a.equals(b) or np.allclose(a["log_rmse"], b["log_rmse"])
+    c = run_search("t", [{"c": 0.1}, {"c": 0.2}], f, fp, "auto", cache_dir=d)  # changed configs -> recompute
+    assert c["config"].nunique() == 2
+    try:
+        run_search("t", [{"c": 0.3}], f, {**fp, "X_md5": "other"}, False, cache_dir=d)
+        raise AssertionError("stale cache was accepted")
+    except ValueError:
+        pass
+
+
 def run_all() -> pd.DataFrame:
     """Run every test_* function in this module and return a PASS/FAIL table."""
     tests = [(name, fn) for name, fn in globals().items() if name.startswith("test_") and callable(fn)]
