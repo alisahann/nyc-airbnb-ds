@@ -53,7 +53,7 @@ Run the notebooks in order (later notebooks read files written by earlier ones).
 | 11 | `11_classification.ipynb` | Classification (ML IV): Superhost status, all course classifiers compared on ROC-AUC, cross-fitted thresholds (S11) | done |
 | 12 | `12_unsupervised.ipynb` | Unsupervised learning (ML V): PCA, K-Means, hierarchical clustering; exploratory only (S12) | done |
 | 13 | `13_sqlite.ipynb` | Databases: builds `data/processed/nyc_airbnb.sqlite` (6 tables), S4 aggregations in SQL, 12 SQL-vs-pandas equality checks (S13) | done |
-| 14 | `14_final_model.ipynb` | Final model selection: speed protocol, freeze file (`reports/tables/14_freeze.json`), dress rehearsal, then one scoring run on the locked test set (S14) | Part A done |
+| 14 | `14_final_model.ipynb` | Final model selection: speed protocol, freeze file (`reports/tables/14_freeze.json`), dress rehearsal, then one scoring run on the locked test set (S14) | test scored once (2026-12-23), final report in progress |
 
 ## Environment
 ```bash
