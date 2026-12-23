@@ -1,0 +1,4 @@
+config,diff_vs_best,se_diff,eligible,eligible_margin,simplicity,best,selected,selected_margin,roc_auc_mean,roc_auc_sd,pr_auc_mean
+"{""C"": 1, ""gamma"": 0.001}",0.0008155838411779027,0.00035775894601889594,False,True,1000.001,False,False,True,0.7742513665924866,0.009276614697983004,0.45628965017917605
+"{""C"": 3, ""gamma"": 0.001}",5.747154791961862e-05,9.922716624747846e-05,True,True,3000.001,False,True,False,0.7750094788857449,0.008920213436662935,0.4566562677588667
+"{""C"": 10, ""gamma"": 0.001}",0.0,0.0,True,True,10000.001,True,False,False,0.7750669504336646,0.009052808368672978,0.4567874765166987

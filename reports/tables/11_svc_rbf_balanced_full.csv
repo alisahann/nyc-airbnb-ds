@@ -1,0 +1,4 @@
+config,diff_vs_best,se_diff,eligible,eligible_margin,simplicity,best,selected,selected_margin,roc_auc_mean,roc_auc_sd,pr_auc_mean
+"{""C"": 0.3, ""gamma"": 0.01, ""weight"": ""balanced""}",0.0009829404174075407,0.0019333213057075257,True,True,300.01,False,True,True,0.8128757908173205,0.005676195370999968,0.4746621774494697
+"{""C"": 1, ""gamma"": 0.01, ""weight"": ""balanced""}",0.0,0.0,True,True,1000.01,True,False,False,0.8138587312347281,0.009732038519127295,0.4712145238209294
+"{""C"": 3, ""gamma"": 0.003, ""weight"": ""balanced""}",0.002336042678660677,0.0013026250517741884,False,False,3000.003,False,False,False,0.8115226885560674,0.007721016940953699,0.47106107569910494

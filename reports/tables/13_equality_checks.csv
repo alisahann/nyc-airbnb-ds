@@ -1,0 +1,13 @@
+check,rows_sql,rows_pandas,duplicate_keys,missing_keys,extra_keys,null_mismatches,value_mismatches,max_abs_diff,passed
+B1 round trip of all stored columns,37012,37012,0,0,0,0,0,0.0,True
+B2 all listing-amenity pairs,756941,756941,0,0,0,0,0,0.0,True
+Q1 borough x room type,18,18,0,0,0,0,0,0.0,True
+Q1 vs saved S4 table,18,18,0,0,0,0,0,0.0,True
+Q2 pivot of median price,5,5,0,0,0,0,0,0.0,True
+Q2 vs saved S4 table,5,5,0,0,0,0,0,0.0,True
+Q3 neighbourhoods with >= 100 listings,59,59,0,0,0,0,0,0.0,True
+Q4 price vs neighbourhood median,36984,36984,0,0,0,0,0,0.0,True
+Q5 stay type,3,3,0,0,0,0,0,0.0,True
+Q6 review activity per listing (= S4 columns),37012,37012,0,0,0,0,0,0.0,True
+Q7 amenity prevalence,786,786,0,0,0,0,0,0.0,True
+"Q8 Superhost share, two weightings",2,2,0,0,0,0,0,0.0,True

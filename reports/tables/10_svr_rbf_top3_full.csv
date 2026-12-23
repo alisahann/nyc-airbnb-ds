@@ -1,0 +1,4 @@
+C,epsilon,gamma,log_rmse_mean,log_rmse_sd,diff_vs_best,se_diff,eligible,eligible_margin,simplicity,best,selected,selected_margin
+1.0,0.1,0.01,0.447302794021249,0.009234400459751366,0.0004170027285229971,0.0009926584277346504,True,True,0,False,True,True
+3.0,0.2,0.01,0.4468857912927261,0.007924541218528812,0.0,0.0,True,True,1,True,False,False
+3.0,0.1,0.01,0.4472926216251395,0.008351427389780054,0.0004068303324134548,0.00045833031599156734,True,True,2,False,False,False

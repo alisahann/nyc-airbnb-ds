@@ -1,0 +1,789 @@
+{
+ "created_at": "2026-12-23 16:31:36",
+ "settings": {
+  "price": {
+   "XGBoost": {
+    "rounds": 760,
+    "params": {
+     "colsample_bytree": 0.5,
+     "learning_rate": 0.02,
+     "max_depth": 8,
+     "min_child_weight": 20,
+     "reg_lambda": 5,
+     "subsample": 0.85
+    },
+    "cv": 0.4362070771052863
+   },
+   "LightGBM": {
+    "rounds": 510,
+    "params": {
+     "colsample_bytree": 0.5,
+     "learning_rate": 0.02,
+     "min_child_samples": 50,
+     "num_leaves": 127,
+     "reg_lambda": 5,
+     "subsample": 0.85
+    },
+    "cv": 0.4363688366379124
+   },
+   "CatBoost": {
+    "rounds": 2730,
+    "params": {
+     "depth": 6,
+     "l2_leaf_reg": 1,
+     "learning_rate": 0.02,
+     "rsm": 1.0,
+     "subsample": 0.85
+    },
+    "cv": 0.436406721799655
+   },
+   "Ridge FE1": {
+    "rounds": null,
+    "params": {
+     "alpha": 56.23413251903491
+    },
+    "cv": 0.4575125381977982
+   }
+  },
+  "superhost": {
+   "XGBoost": {
+    "rounds": 140,
+    "params": {
+     "colsample_bytree": 0.3,
+     "learning_rate": 0.1,
+     "max_depth": 5,
+     "min_child_weight": 50,
+     "reg_lambda": 20,
+     "subsample": 0.85
+    },
+    "cv": 0.8237698350202782,
+    "threshold": 0.2489241957664489
+   },
+   "LightGBM": {
+    "rounds": 120,
+    "params": {
+     "colsample_bytree": 0.3,
+     "learning_rate": 0.05,
+     "min_child_samples": 100,
+     "num_leaves": 127,
+     "reg_lambda": 20,
+     "subsample": 0.85
+    },
+    "cv": 0.8245672506876428,
+    "threshold": 0.225341074684086
+   },
+   "CatBoost": {
+    "rounds": 60,
+    "params": {
+     "depth": 8,
+     "l2_leaf_reg": 3,
+     "learning_rate": 0.1,
+     "rsm": 1.0,
+     "subsample": 0.85
+    },
+    "cv": 0.8271597007411335,
+    "threshold": 0.2498877237079621
+   },
+   "Logistic L2": {
+    "rounds": null,
+    "params": {
+     "C": 0.0031622776601683794
+    },
+    "cv": 0.8075293278916063,
+    "threshold": 0.2312079485704399
+   }
+  }
+ },
+ "primary": {
+  "price": "XGBoost",
+  "superhost": "XGBoost"
+ },
+ "secondary": {
+  "price": [
+   "LightGBM",
+   "CatBoost"
+  ],
+  "superhost": [
+   "LightGBM",
+   "CatBoost"
+  ]
+ },
+ "reference": {
+  "price": "Ridge FE1",
+  "superhost": "Logistic L2"
+ },
+ "thresholds": {
+  "XGBoost": 0.2489241957664489,
+  "LightGBM": 0.225341074684086,
+  "CatBoost": 0.2498877237079621,
+  "Logistic L2": 0.2312079485704399
+ },
+ "preprocessing": {
+  "boosters": "make_preprocessor('tree')",
+  "Ridge FE1": "make_capacity_preprocessor('scaled', 'spline')",
+  "Logistic L2": "make_preprocessor('scaled')",
+  "features": {
+   "price": {
+    "skewed": [
+     "accommodates",
+     "minimum_nights_capped",
+     "maximum_nights_capped",
+     "host_ny_listings"
+    ],
+    "bedrooms": [
+     "bedrooms"
+    ],
+    "numeric": [
+     "n_amenities",
+     "host_tenure_days",
+     "host_response_rate",
+     "host_acceptance_rate",
+     "host_response_time_ord",
+     "latitude",
+     "longitude"
+    ],
+    "binary": [
+     "host_is_superhost",
+     "host_has_profile_pic",
+     "host_identity_verified",
+     "instant_bookable",
+     "host_in_ny",
+     "min_nights_ge_30",
+     "max_nights_is_default",
+     "max_nights_over_1125",
+     "host_activity_missing",
+     "acceptance_missing",
+     "bedrooms_missing"
+    ],
+    "cat_low": [
+     "room_type",
+     "district"
+    ],
+    "cat_high": [
+     "neighbourhood",
+     "property_type"
+    ],
+    "amenities": [
+     "amenity_list"
+    ]
+   },
+   "superhost": {
+    "skewed": [
+     "accommodates",
+     "minimum_nights_capped",
+     "maximum_nights_capped",
+     "host_ny_listings"
+    ],
+    "bedrooms": [
+     "bedrooms"
+    ],
+    "numeric": [
+     "n_amenities",
+     "host_tenure_days",
+     "latitude",
+     "longitude"
+    ],
+    "binary": [
+     "host_has_profile_pic",
+     "host_identity_verified",
+     "instant_bookable",
+     "host_in_ny",
+     "min_nights_ge_30",
+     "max_nights_is_default",
+     "max_nights_over_1125",
+     "bedrooms_missing"
+    ],
+    "cat_low": [
+     "room_type",
+     "district"
+    ],
+    "cat_high": [
+     "neighbourhood",
+     "property_type"
+    ],
+    "amenities": [
+     "amenity_list"
+    ]
+   }
+  }
+ },
+ "rules": {
+  "tie": 1.05,
+  "threads": 4,
+  "seed": 42,
+  "n_boot": 2000,
+  "tasks": {
+   "price": {
+    "reference": "Ridge FE1",
+    "metric": "log_rmse",
+    "lower_is_better": true
+   },
+   "superhost": {
+    "reference": "Logistic L2",
+    "metric": "roc_auc",
+    "lower_is_better": false
+   }
+  },
+  "reading": [
+   "the primary model does not change after the test set is opened",
+   "better than the reference only if the paired 95% interval excludes 0",
+   "30% better than Dummy is an aspiration, not pass/fail",
+   "groups under 30 listings are not interpreted"
+  ]
+ },
+ "timing": {
+  "runs": [
+   {
+    "task": "price",
+    "round": 0,
+    "position": 0,
+    "model": "XGBoost",
+    "fit_s": 2.102277333,
+    "predict_s": 0.035092667,
+    "total_s": 2.13737,
+    "free_gb": 2.26,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 0,
+    "position": 1,
+    "model": "LightGBM",
+    "fit_s": 3.855799625,
+    "predict_s": 0.209835583,
+    "total_s": 4.065635208,
+    "free_gb": 2.23,
+    "swap_out_mb": 0.5,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 0,
+    "position": 2,
+    "model": "CatBoost",
+    "fit_s": 6.756098208,
+    "predict_s": 0.160941375,
+    "total_s": 6.917039583,
+    "free_gb": 2.38,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 1,
+    "position": 0,
+    "model": "LightGBM",
+    "fit_s": 3.882109333,
+    "predict_s": 0.2065605,
+    "total_s": 4.088669833,
+    "free_gb": 2.45,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 1,
+    "position": 1,
+    "model": "CatBoost",
+    "fit_s": 6.685230542,
+    "predict_s": 0.169869667,
+    "total_s": 6.855100209,
+    "free_gb": 2.38,
+    "swap_out_mb": 0.9,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 1,
+    "position": 2,
+    "model": "XGBoost",
+    "fit_s": 2.08813675,
+    "predict_s": 0.034452916,
+    "total_s": 2.122589666,
+    "free_gb": 2.35,
+    "swap_out_mb": 1.9,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 2,
+    "position": 0,
+    "model": "CatBoost",
+    "fit_s": 6.675870583,
+    "predict_s": 0.161697292,
+    "total_s": 6.837567875,
+    "free_gb": 2.39,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 2,
+    "position": 1,
+    "model": "XGBoost",
+    "fit_s": 2.071624625,
+    "predict_s": 0.034284833,
+    "total_s": 2.105909458,
+    "free_gb": 2.4,
+    "swap_out_mb": 0.3,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 2,
+    "position": 2,
+    "model": "LightGBM",
+    "fit_s": 3.842475125,
+    "predict_s": 0.208724125,
+    "total_s": 4.05119925,
+    "free_gb": 2.45,
+    "swap_out_mb": 0.1,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 3,
+    "position": 0,
+    "model": "XGBoost",
+    "fit_s": 2.071116584,
+    "predict_s": 0.03433625,
+    "total_s": 2.105452834,
+    "free_gb": 2.41,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 3,
+    "position": 1,
+    "model": "LightGBM",
+    "fit_s": 3.858199875,
+    "predict_s": 0.208500916,
+    "total_s": 4.066700791,
+    "free_gb": 2.42,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 3,
+    "position": 2,
+    "model": "CatBoost",
+    "fit_s": 6.741634208,
+    "predict_s": 0.15985375,
+    "total_s": 6.901487958,
+    "free_gb": 2.41,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 4,
+    "position": 0,
+    "model": "LightGBM",
+    "fit_s": 3.837201041,
+    "predict_s": 0.209413459,
+    "total_s": 4.0466145,
+    "free_gb": 2.39,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 4,
+    "position": 1,
+    "model": "CatBoost",
+    "fit_s": 6.700614791,
+    "predict_s": 0.1602385,
+    "total_s": 6.860853291,
+    "free_gb": 2.39,
+    "swap_out_mb": 0.1,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 4,
+    "position": 2,
+    "model": "XGBoost",
+    "fit_s": 2.073570625,
+    "predict_s": 0.034589,
+    "total_s": 2.108159625,
+    "free_gb": 2.4,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 5,
+    "position": 0,
+    "model": "CatBoost",
+    "fit_s": 6.6847655,
+    "predict_s": 0.159672334,
+    "total_s": 6.844437834,
+    "free_gb": 2.4,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 5,
+    "position": 1,
+    "model": "XGBoost",
+    "fit_s": 2.093315333,
+    "predict_s": 0.034463375,
+    "total_s": 2.127778708,
+    "free_gb": 2.42,
+    "swap_out_mb": 0.1,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "price",
+    "round": 5,
+    "position": 2,
+    "model": "LightGBM",
+    "fit_s": 3.850281584,
+    "predict_s": 0.209501083,
+    "total_s": 4.059782667,
+    "free_gb": 2.37,
+    "swap_out_mb": 0.2,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 0,
+    "position": 0,
+    "model": "XGBoost",
+    "fit_s": 0.446413042,
+    "predict_s": 0.023742792,
+    "total_s": 0.470155834,
+    "free_gb": 2.37,
+    "swap_out_mb": 0.3,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 0,
+    "position": 1,
+    "model": "LightGBM",
+    "fit_s": 0.820831125,
+    "predict_s": 0.048577625,
+    "total_s": 0.86940875,
+    "free_gb": 2.41,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 0,
+    "position": 2,
+    "model": "CatBoost",
+    "fit_s": 1.12316425,
+    "predict_s": 0.153318333,
+    "total_s": 1.276482583,
+    "free_gb": 2.42,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 1,
+    "position": 0,
+    "model": "LightGBM",
+    "fit_s": 0.851777625,
+    "predict_s": 0.048774167,
+    "total_s": 0.900551792,
+    "free_gb": 2.3,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 1,
+    "position": 1,
+    "model": "CatBoost",
+    "fit_s": 1.141089333,
+    "predict_s": 0.153152125,
+    "total_s": 1.294241458,
+    "free_gb": 2.27,
+    "swap_out_mb": 2.8,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 1,
+    "position": 2,
+    "model": "XGBoost",
+    "fit_s": 0.459006583,
+    "predict_s": 0.02355025,
+    "total_s": 0.482556833,
+    "free_gb": 2.27,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 2,
+    "position": 0,
+    "model": "CatBoost",
+    "fit_s": 1.140594875,
+    "predict_s": 0.153688916,
+    "total_s": 1.294283791,
+    "free_gb": 2.27,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 2,
+    "position": 1,
+    "model": "XGBoost",
+    "fit_s": 0.445981667,
+    "predict_s": 0.022911875,
+    "total_s": 0.468893542,
+    "free_gb": 2.2,
+    "swap_out_mb": 0.3,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 2,
+    "position": 2,
+    "model": "LightGBM",
+    "fit_s": 0.819527375,
+    "predict_s": 0.04833975,
+    "total_s": 0.867867125,
+    "free_gb": 2.19,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 3,
+    "position": 0,
+    "model": "XGBoost",
+    "fit_s": 0.445859167,
+    "predict_s": 0.023280333,
+    "total_s": 0.4691395,
+    "free_gb": 2.35,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 3,
+    "position": 1,
+    "model": "LightGBM",
+    "fit_s": 0.820576833,
+    "predict_s": 0.04844225,
+    "total_s": 0.869019083,
+    "free_gb": 2.26,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 3,
+    "position": 2,
+    "model": "CatBoost",
+    "fit_s": 1.127467709,
+    "predict_s": 0.15281825,
+    "total_s": 1.280285959,
+    "free_gb": 2.24,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 4,
+    "position": 0,
+    "model": "LightGBM",
+    "fit_s": 0.822870167,
+    "predict_s": 0.046869042,
+    "total_s": 0.869739209,
+    "free_gb": 2.28,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 4,
+    "position": 1,
+    "model": "CatBoost",
+    "fit_s": 1.15016875,
+    "predict_s": 0.152064542,
+    "total_s": 1.302233292,
+    "free_gb": 2.28,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 4,
+    "position": 2,
+    "model": "XGBoost",
+    "fit_s": 0.448593042,
+    "predict_s": 0.0231835,
+    "total_s": 0.471776542,
+    "free_gb": 2.27,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 5,
+    "position": 0,
+    "model": "CatBoost",
+    "fit_s": 1.121334625,
+    "predict_s": 0.151444417,
+    "total_s": 1.272779042,
+    "free_gb": 2.28,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 5,
+    "position": 1,
+    "model": "XGBoost",
+    "fit_s": 0.442232083,
+    "predict_s": 0.023244042,
+    "total_s": 0.465476125,
+    "free_gb": 2.31,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   },
+   {
+    "task": "superhost",
+    "round": 5,
+    "position": 2,
+    "model": "LightGBM",
+    "fit_s": 0.816487959,
+    "predict_s": 0.048085041,
+    "total_s": 0.864573,
+    "free_gb": 2.28,
+    "swap_out_mb": 0.0,
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded; Note: No performance warning level has been recorded"
+   }
+  ],
+  "choice": {
+   "price": [
+    {
+     "role": "primary",
+     "model": "XGBoost",
+     "median_s": 2.108159625,
+     "ratio_to_fastest": 1.0,
+     "tied": true,
+     "cv": 0.4362070771,
+     "rounds": 760
+    },
+    {
+     "role": "secondary",
+     "model": "LightGBM",
+     "median_s": 4.059782667,
+     "ratio_to_fastest": 1.9257472816,
+     "tied": false,
+     "cv": 0.4363688366,
+     "rounds": 510
+    },
+    {
+     "role": "secondary",
+     "model": "CatBoost",
+     "median_s": 6.855100209,
+     "ratio_to_fastest": 3.2516988409,
+     "tied": false,
+     "cv": 0.4364067218,
+     "rounds": 2730
+    }
+   ],
+   "superhost": [
+    {
+     "role": "primary",
+     "model": "XGBoost",
+     "median_s": 0.4691395,
+     "ratio_to_fastest": 1.0,
+     "tied": true,
+     "cv": 0.823769835,
+     "rounds": 140
+    },
+    {
+     "role": "secondary",
+     "model": "CatBoost",
+     "median_s": 1.294241458,
+     "ratio_to_fastest": 2.7587561014,
+     "tied": false,
+     "cv": 0.8271597007,
+     "rounds": 60
+    },
+    {
+     "role": "secondary",
+     "model": "LightGBM",
+     "median_s": 0.869019083,
+     "ratio_to_fastest": 1.8523681826,
+     "tied": false,
+     "cv": 0.8245672507,
+     "rounds": 120
+    }
+   ]
+  }
+ },
+ "versions": {
+  "python": "3.11.18",
+  "machine": "arm64",
+  "system": "Darwin",
+  "sklearn": "1.9.1",
+  "numpy": "1.26.4",
+  "pandas": "3.0.6",
+  "xgboost": "3.4.2",
+  "lightgbm": "4.7.0",
+  "catboost": "1.2.7"
+ },
+ "inputs_md5": {
+  "data/processed/ny_listings_enriched.pkl": "cd73b0bb89abe292c365c5e3ca58d9fb",
+  "data/splits/train_test_split.csv": "ed8958c7d631afa491c41462473d0541",
+  "data/splits/cv_folds_price.csv": "4de9af9a4f7ab10b5e2a551f378b5a29",
+  "data/splits/cv_folds_superhost.csv": "eaa90884539a001e774b0e3890c2817a",
+  "src/s14_utils.py": "573fb968b538e7d0b5c81f5a9e4ded43",
+  "src/preprocess.py": "4b7a659d76692ea3d489ec8b6a9d1a22",
+  "src/cv_utils.py": "f88a558dfc8dd2adffa12c3ab909ede1",
+  "src/split_utils.py": "573b41642624f7d39c240718b0a71b0e",
+  "src/data_utils.py": "e70d58f468f321c60da32f475ec4ccc3"
+ },
+ "freeze_md5": "4c53ed3c1fc8d70f0d90fb9264c9f621"
+}

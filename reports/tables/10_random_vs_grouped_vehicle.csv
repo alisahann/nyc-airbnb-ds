@@ -1,0 +1,5 @@
+CV scheme,log_rmse,gap_vs_grouped_%
+host-grouped (D17),0.43620707710528633,0.0
+random rows,0.40596573244623346,-6.932795510732525
+random rows: host seen in fit part,0.3544108848542954,-18.751688485615283
+random rows: host unseen,0.4312658502902931,-1.1327708958285942
